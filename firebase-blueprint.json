@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and finance preferences for KHARCHXAI.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "email": { "type": "string", "description": "User's email address (private to owner)." },
+        "currencyCode": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"], "description": "Preferred display currency." },
+        "monthlyTotalBudget": { "type": "number", "description": "Monthly overall spending limit." },
+        "budgetAlertsEnabled": { "type": "boolean", "description": "Whether budget threshold notifications are enabled." },
+        "preferredLanguage": { "type": "string", "enum": ["ENGLISH", "HINGLISH"], "description": "Preferred language for AI assistant replies." },
+        "demoDataLoaded": { "type": "boolean", "description": "Whether labeled demo data is currently loaded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "displayName", "currencyCode", "monthlyTotalBudget", "budgetAlertsEnabled", "preferredLanguage", "demoDataLoaded", "createdAt", "updatedAt"]
+    },
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "Income or expense transaction logged by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "amount": { "type": "number", "description": "Positive transaction amount." },
+        "type": { "type": "string", "enum": ["INCOME", "EXPENSE"], "description": "Transaction type." },
+        "category": { "type": "string", "description": "Category label such as Food, Groceries, Salary, or custom." },
+        "dateEpochMillis": { "type": "integer", "description": "Transaction date as epoch milliseconds." },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "CASH", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER"], "description": "Payment mode." },
+        "merchant": { "type": "string", "description": "Merchant or source name." },
+        "notes": { "type": "string", "description": "Optional user notes." },
+        "recurring": { "type": "boolean", "description": "Whether the transaction repeats periodically." },
+        "recurringFrequency": { "type": "string", "enum": ["NONE", "DAILY", "WEEKLY", "MONTHLY"], "description": "Recurrence interval." },
+        "receiptUri": { "type": "string", "description": "Optional receipt image URI from Android Photo Picker." },
+        "demoSeed": { "type": "boolean", "description": "True if created via the labeled demo data toggle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "amount", "type", "category", "dateEpochMillis", "paymentMethod", "merchant", "notes", "recurring", "recurringFrequency", "demoSeed", "createdAt", "updatedAt"]
+    },
+    "BudgetRule": {
+      "title": "BudgetRule",
+      "description": "Category-wise monthly budget rule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "monthlyLimit": { "type": "number" },
+        "alertThresholdPercent": { "type": "integer" },
+        "demoSeed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "monthlyLimit", "alertThresholdPercent", "demoSeed", "createdAt", "updatedAt"]
+    },
+    "CustomCategory": {
+      "title": "CustomCategory",
+      "description": "User-defined transaction category.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["EXPENSE", "INCOME", "BOTH"] },
+        "colorHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "type", "colorHex", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Savings target with progress and contributions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "savedAmount": { "type": "number" },
+        "targetDateEpochMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "demoSeed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "targetAmount", "savedAmount", "targetDateEpochMillis", "notes", "demoSeed", "createdAt", "updatedAt"]
+    },
+    "GoalContribution": {
+      "title": "GoalContribution",
+      "description": "Individual contribution added to a savings goal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "goalId": { "type": "string" },
+        "amount": { "type": "number" },
+        "note": { "type": "string" },
+        "contributedAtEpochMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "goalId", "amount", "note", "contributedAtEpochMillis", "createdAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Message exchanged with the KHARCHXAI Gemini assistant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string" },
+        "language": { "type": "string", "enum": ["ENGLISH", "HINGLISH"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "language", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated profile and preferences."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "Owner-isolated income and expense records."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/BudgetRule" },
+      "description": "Owner-isolated category budgets."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CustomCategory" },
+      "description": "Owner-isolated custom categories."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "Owner-isolated savings goals."
+    },
+    "/users/{userId}/goals/{goalId}/contributions/{contributionId}": {
+      "schema": { "$ref": "#/entities/GoalContribution" },
+      "description": "Owner-isolated savings goal contributions."
+    },
+    "/users/{userId}/ai_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Owner-isolated Gemini assistant messages."
+    }
+  }
+}
